@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><title>Kütüphane İndirici — Ayarlar</title>
+<style>
+ body{font:14px -apple-system,Segoe UI,Roboto,sans-serif;max-width:680px;margin:30px auto;color:#222}
+ label{display:block;margin:14px 0 4px;font-weight:600} input,textarea{width:100%;padding:7px;box-sizing:border-box}
+ small{color:#666} button{margin-top:16px;padding:8px 16px;background:#8b0000;color:#fff;border:0;border-radius:5px;cursor:pointer}
+ #st{margin-left:10px} pre{background:#f4f4f4;padding:8px;white-space:pre-wrap}
+</style>
+<h2>Kütüphane İndirici — Ayarlar</h2>
+<p><small>Eklenti klasöründe <code>config.json</code> varsa değerler oradan gelir; burada girilenler onun üzerine yazılır. Boş bırakılan alan config.json değerini kullanır.</small></p>
+<label>Apps Script web uygulaması adresi</label>
+<input id="appsScriptUrl" placeholder="https://script.google.com/macros/s/…/exec">
+<label>Gizli anahtar (token)</label>
+<input id="token" type="password" placeholder="Apps Script'te TOKEN olarak kaydettiğiniz değer">
+<label>Günlük sayfa sınırı</label>
+<input id="gunlukSayfaSiniri" type="number" min="0" placeholder="1000">
+<small>Kütüphane sözleşmenizdeki günlük indirme/kopyalama hakkını aşmamak için. 0 = sınır yok (önerilmez).</small>
+<label>Aynı anda OCR işçisi</label>
+<input id="ocrIsciSayisi" type="number" min="1" max="4" placeholder="2">
+<small>4 GB RAM'li bilgisayarlarda 1–2, güçlü bilgisayarlarda 3–4.</small>
+<label>Ek platform adresleri (her satıra bir tane)</label>
+<textarea id="ekSiteler" rows="3" placeholder="https://*.ornekplatform.com/*"></textarea>
+<small>Listede olmayan bir kütüphane platformunda da düğme çıksın isterseniz. Kaydederken Chrome izin ister.</small>
+<div><button id="save">Kaydet</button> <button id="test">Drive bağlantısını sına</button><span id="st"></span></div>
+<h3>Bugünkü kullanım</h3><pre id="kota"></pre>
+<script src="shared.js"></script>
+<script src="options.js"></script>
+</html>

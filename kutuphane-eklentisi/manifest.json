@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Bulut Hukuk Kütüphane İndirici",
+  "version": "7.0.0",
+  "description": "Kütüphanede açtığınız kitabı/makaleyi tamamen indirir, Türkçe OCR ile TXT'e çevirir ve Google Drive'daki doktrin klasörüne kaydeder.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "offscreen", "webRequest", "webNavigation", "scripting", "activeTab", "downloads"],
+  "host_permissions": [
+    "*://*.legalbank.net/*",
+    "*://legalbank.net/*",
+    "https://legalbooks.blob.core.windows.net/*",
+    "*://*.hukukturk.com/*",
+    "*://*.lexpera.com.tr/*",
+    "*://*.kazanci.com.tr/*",
+    "*://*.dergipark.org.tr/*",
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
+  ],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.legalbank.net/*", "*://legalbank.net/*",
+        "*://*.hukukturk.com/*", "*://*.lexpera.com.tr/*",
+        "*://*.kazanci.com.tr/*", "*://*.dergipark.org.tr/*"
+      ],
+      "js": ["page-hook.js"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.legalbank.net/*", "*://legalbank.net/*",
+        "*://*.hukukturk.com/*", "*://*.lexpera.com.tr/*",
+        "*://*.kazanci.com.tr/*", "*://*.dergipark.org.tr/*"
+      ],
+      "js": ["shared.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "Kütüphane İndirici" },
+  "options_page": "options.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

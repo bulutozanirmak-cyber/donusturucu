@@ -1,0 +1,7 @@
+{
+  "_aciklama": "Bu dosyayı config.json adıyla kopyalayıp doldurun. config.json herkese açık repoya GÖNDERİLMEZ (.gitignore).",
+  "appsScriptUrl": "https://script.google.com/macros/s/XXXXXXXX/exec",
+  "token": "apps-script-kurulumunda-belirlediginiz-gizli-anahtar",
+  "gunlukSayfaSiniri": 1000,
+  "ocrIsciSayisi": 2
+}

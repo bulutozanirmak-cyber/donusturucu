@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+kutuphane-eklentisi/config.json
+kutuphane-eklentisi/tests/_ornek.pdf
+dist/

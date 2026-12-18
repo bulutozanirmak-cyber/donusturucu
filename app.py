@@ -1,7 +1,8 @@
 import streamlit as st
 import os
 import io
-from udf_engine import UniversalDocumentReader, UDFExporter, UDFGenerator
+import html
+from udf_engine import UniversalDocumentReader, UDFExporter, UDFGenerator, text_to_pdf
 
 st.set_page_config(
     page_title="Bulut Hukuk Doküman Dönüştürücü / Birleştirici", 
@@ -43,18 +44,22 @@ if uploaded_files:
                     st.error(f"'{f.name}' işlenirken hata oluştu: {e}")
 
             if processed:
-                st.success("✅ Tüm belgeler başarıyla dönüştürüldü.")
+                if len(processed) == len(uploaded_files):
+                    st.success("✅ Tüm belgeler başarıyla dönüştürüldü.")
+                else:
+                    st.warning(f"{len(processed)} / {len(uploaded_files)} belge dönüştürüldü.")
 
                 # E-İmza Doğrulama Göstergesi
                 for p in processed:
                     sign_info = p['res'].get('sign_info')
                     if sign_info and sign_info.get('signed'):
-                        signer = sign_info.get('signer', 'Yetkili İmzacı')
-                        title = sign_info.get('title', 'AVUKAT')
-                        issuer = sign_info.get('issuer_org', 'Elektronik Sertifika Sağlayıcısı')
+                        signer = html.escape(sign_info.get('signer') or 'Yetkili İmzacı')
+                        title = html.escape(sign_info.get('title') or '')
+                        issuer = html.escape(sign_info.get('issuer_org') or 'Elektronik Sertifika Sağlayıcısı')
+                        safe_name = html.escape(p['name'])
                         st.markdown(f"""
                         <div style="background: #eef7ee; border: 1px solid #c2e2c2; border-left: 5px solid #2e7d32; padding: 10px 15px; border-radius: 4px; margin-bottom: 12px; color: #1b5e20;">
-                            <strong>🔒 5070 Sayılı Kanuna Uygun Nitelikli E-İmza Tespit Edildi ({p['name']})</strong><br>
+                            <strong>🔒 Elektronik imza bulundu ({safe_name})</strong> <small>(sertifika bilgisi okundu; imza doğrulaması yapılmadı)</small><br>
                             İmzalayan: <b>{title} {signer}</b> &bull; Kurum: {issuer}
                         </div>
                         """, unsafe_allow_html=True)
@@ -74,14 +79,7 @@ if uploaded_files:
                         st.download_button("📥 Birleştirilmiş Word İndir", bio.getvalue(), "BulutHukuk_Birlesik.docx")
                         
                     elif target == "PDF":
-                        from fpdf import FPDF
-                        pdf = FPDF()
-                        pdf.add_page()
-                        pdf.set_font('Helvetica', '', 10)
-                        for line in full_text.split('\n'):
-                            if not line.strip(): pdf.ln(4)
-                            else: pdf.multi_cell(0, 5.5, line)
-                        st.download_button("📥 Birleştirilmiş PDF İndir", bytes(pdf.output()), "BulutHukuk_Birlesik.pdf")
+                        st.download_button("📥 Birleştirilmiş PDF İndir", text_to_pdf(full_text), "BulutHukuk_Birlesik.pdf")
                         
                     elif target == "UDF (UYAP)":
                         udf_bytes = UDFGenerator.create_udf_from_text(full_text)
@@ -89,6 +87,9 @@ if uploaded_files:
                         
                     elif target == "TXT":
                         st.download_button("📥 Birleştirilmiş TXT İndir", full_text.encode('utf-8'), "BulutHukuk_Birlesik.txt")
+
+                    elif target == "HTML (Canlı Önizleme)":
+                        st.text_area("Birleşik Önizleme", full_text, height=400)
 
                 # 2. SENARYO: AYRI AYRI DÖNÜŞTÜR
                 else:
@@ -100,7 +101,7 @@ if uploaded_files:
 
                         col1, col2 = st.columns([3, 1])
                         with col1:
-                            st.write(f"📄 **{fname}**")
+                            st.text(f"📄 {fname}")
                         with col2:
                             if target == "DOCX (Word)":
                                 if doc_obj:
@@ -118,14 +119,7 @@ if uploaded_files:
                                 if doc_obj:
                                     out_data = UDFExporter.to_pdf(doc_obj)
                                 else:
-                                    from fpdf import FPDF
-                                    pdf = FPDF()
-                                    pdf.add_page()
-                                    pdf.set_font('Helvetica', '', 10)
-                                    for line in res['text'].split('\n'):
-                                        if not line.strip(): pdf.ln(4)
-                                        else: pdf.multi_cell(0, 5.5, line)
-                                    out_data = bytes(pdf.output())
+                                    out_data = text_to_pdf(res['text'])
                                 st.download_button("📥 PDF İndir", out_data, f"{base_name}.pdf", key=f"{fname}_pdf")
                                 
                             elif target == "UDF (UYAP)":

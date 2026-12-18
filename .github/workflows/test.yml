@@ -1,0 +1,24 @@
+name: testler
+on: [push, pull_request]
+jobs:
+  donusturucu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-tur
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q tests
+  eklenti:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: node --test kutuphane-eklentisi/tests/shared.test.js
+      - run: pip install Pillow pymupdf
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: NODE_PATH=$PWD/node_modules xvfb-run -a kutuphane-eklentisi/tests/e2e/calistir.sh
